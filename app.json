@@ -1,0 +1,50 @@
+{
+  "expo": {
+    "name": "BECE Challenge Ghana",
+    "slug": "mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "mobile",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#006B3F"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.bece.challenge.ghana"
+    },
+    "android": {
+      "package": "com.bece.challenge.ghana",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/icon.png",
+        "backgroundColor": "#006B3F"
+      }
+    },
+    "web": {
+      "favicon": "./assets/images/icon.png"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "origin": "https://replit.com/"
+        }
+      ],
+      "expo-font",
+      "expo-web-browser"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "f256cc50-d01e-425e-a84c-e6dab9987bb9"
+      }
+    }
+  }
+}
