@@ -105,8 +105,7 @@ export default function ChallengeResultsScreen() {
           {isDraw ? (
             <Feather name="award" size={44} color={colors.ghanaGold} />
           ) : (
-            <Feather name="trophy" size={44} color={winnerColor} />
-          )}
+            <Feather name={"award" as any} size={44} color={winnerColor} />          )}
         </View>
 
         {isDraw ? (

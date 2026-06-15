@@ -6,6 +6,14 @@ import React, {
   useEffect,
   useState,
 } from "react";
+import { auth, db } from "@/firebase/config";
+import { doc, setDoc } from "firebase/firestore";
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+} from "firebase/auth";
 
 export interface Achievement {
   id: string;
@@ -84,9 +92,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    loadStoredUser();
-  }, []);
+  const unsubscribe = onAuthStateChanged(
+    auth,
+    async (firebaseUser: any) => {
+      try {
+        if (firebaseUser) {
+          const stored = await AsyncStorage.getItem(
+            STORAGE_KEYS.CURRENT_USER
+          );
 
+          if (stored) {
+            setUser(JSON.parse(stored));
+          }
+        } else {
+          setUser(null);
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+  );
+
+  return unsubscribe;
+}, []);
   const loadStoredUser = async () => {
     try {
       const stored = await AsyncStorage.getItem(STORAGE_KEYS.CURRENT_USER);
@@ -101,68 +131,93 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const saveUser = async (u: User) => {
-    await AsyncStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(u));
-    setUser(u);
+  await AsyncStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(u));
+  setUser(u);
 
-    if (!u.isGuest) {
-      const dbStr = await AsyncStorage.getItem(STORAGE_KEYS.USERS_DB);
-      const db: Record<string, { password: string; user: User }> = dbStr ? JSON.parse(dbStr) : {};
-      if (db[u.email]) {
-        db[u.email].user = u;
-        await AsyncStorage.setItem(STORAGE_KEYS.USERS_DB, JSON.stringify(db));
-      }
+  if (!u.isGuest) {
+    const dbStr = await AsyncStorage.getItem(STORAGE_KEYS.USERS_DB);
+
+    const dbLocal: Record<string, { password: string; user: User }> =
+      dbStr ? JSON.parse(dbStr) : {};
+
+    if (dbLocal[u.email]) {
+      dbLocal[u.email].user = u;
+
+      await AsyncStorage.setItem(
+        STORAGE_KEYS.USERS_DB,
+        JSON.stringify(dbLocal)
+      );
     }
-  };
 
+    await setDoc(
+      doc(db, "users", u.id),
+      {
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        totalScore: u.totalScore,
+        coins: u.coins,
+        streak: u.streak,
+        accuracy: u.accuracy,
+        level: u.level,
+        xp: u.xp,
+        avatarColor: u.avatarColor,
+        updatedAt: Date.now(),
+      },
+      { merge: true }
+    );
+  }
+};
   const login = useCallback(async (email: string, password: string) => {
-    try {
-      const dbStr = await AsyncStorage.getItem(STORAGE_KEYS.USERS_DB);
-      const db: Record<string, { password: string; user: User }> = dbStr ? JSON.parse(dbStr) : {};
-      const entry = db[email.toLowerCase()];
-      if (!entry) return { success: false, error: "No account found with this email." };
-      if (entry.password !== password) return { success: false, error: "Incorrect password." };
-      await saveUser(entry.user);
-      return { success: true };
-    } catch {
-      return { success: false, error: "Login failed. Please try again." };
-    }
-  }, []);
+  try {
+    await signInWithEmailAndPassword(auth, email.trim(), password);
 
+    return { success: true };
+  } catch (error: any) {
+    return {
+      success: false,
+      error: error?.message || "Login failed.",
+    };
+  }
+}, []);
   const register = useCallback(async (name: string, email: string, password: string) => {
-    try {
-      const dbStr = await AsyncStorage.getItem(STORAGE_KEYS.USERS_DB);
-      const db: Record<string, { password: string; user: User }> = dbStr ? JSON.parse(dbStr) : {};
-      const key = email.toLowerCase();
-      if (db[key]) return { success: false, error: "An account with this email already exists." };
+  try {
+    const credential = await createUserWithEmailAndPassword(
+      auth,
+      email.trim(),
+      password
+    );
 
-      const newUser: User = {
-        id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
-        name,
-        email: key,
-        isGuest: false,
-        isAdmin: key === "admin@bece.gh",
-        totalScore: 0,
-        coins: 0,
-        streak: 0,
-        accuracy: 0,
-        level: 1,
-        xp: 0,
-        subjectStats: [],
-        achievements: ACHIEVEMENTS_TEMPLATE,
-        joinedAt: new Date().toISOString(),
-        avatarColor: AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)],
-        dailyChallengeCompletedDates: [],
-      };
+    const newUser: User = {
+      id: credential.user.uid,
+      name,
+      email: email.toLowerCase(),
+      isGuest: false,
+      isAdmin: email.toLowerCase() === "admin@bece.gh",
+      totalScore: 0,
+      coins: 0,
+      streak: 0,
+      accuracy: 0,
+      level: 1,
+      xp: 0,
+      subjectStats: [],
+      achievements: ACHIEVEMENTS_TEMPLATE,
+      joinedAt: new Date().toISOString(),
+      avatarColor:
+        AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)],
+      dailyChallengeCompletedDates: [],
+    };
 
-      db[key] = { password, user: newUser };
-      await AsyncStorage.setItem(STORAGE_KEYS.USERS_DB, JSON.stringify(db));
-      await saveUser(newUser);
-      return { success: true };
-    } catch {
-      return { success: false, error: "Registration failed. Please try again." };
-    }
-  }, []);
+    await saveUser(newUser);
 
+    return { success: true };
+  } catch (error: any) {
+    return {
+      success: false,
+      error: error?.message || "Registration failed.",
+    };
+  }
+}, []);
   const loginAsGuest = useCallback(async () => {
     const guestUser: User = {
       id: "guest_" + Date.now().toString(),
@@ -185,11 +240,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(guestUser);
   }, []);
 
-  const logout = useCallback(async () => {
+ const logout = useCallback(async () => {
+  try {
+    await signOut(auth);
     await AsyncStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
     setUser(null);
-  }, []);
-
+  } catch (error) {
+    console.error("Logout error:", error);
+  }
+}, []);
   const updateUser = useCallback(async (updates: Partial<User>) => {
     if (!user) return;
     const updated = { ...user, ...updates };

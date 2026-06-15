@@ -55,8 +55,7 @@ export default function TabLayout() {
             title: tab.title,
             tabBarIcon: ({ color }) =>
               isIOS ? (
-                <SymbolView name={tab.sf} tintColor={color} size={22} />
-              ) : (
+                <SymbolView name={tab.sf as any} tintColor={color} size={22} />              ) : (
                 <Feather name={tab.feather} size={20} color={color} />
               ),
           }}
