@@ -9,6 +9,7 @@ import { useColors } from "@/hooks/useColors";
 const TABS = [
   { name: "index", title: "Home", feather: "home" as const, sf: "house" },
   { name: "leaderboard", title: "Ranking", feather: "bar-chart-2" as const, sf: "chart.bar" },
+  { name: "analytics", title: "Analytics", feather: "trending-up" as const, sf: "chart.line.uptrend.xyaxis" },
   { name: "achievements", title: "Awards", feather: "award" as const, sf: "trophy" },
   { name: "profile", title: "Profile", feather: "user" as const, sf: "person" },
   { name: "settings", title: "Settings", feather: "settings" as const, sf: "gearshape" },
@@ -55,7 +56,8 @@ export default function TabLayout() {
             title: tab.title,
             tabBarIcon: ({ color }) =>
               isIOS ? (
-                <SymbolView name={tab.sf as any} tintColor={color} size={22} />              ) : (
+                <SymbolView name={tab.sf as any} tintColor={color} size={22} />
+              ) : (
                 <Feather name={tab.feather} size={20} color={color} />
               ),
           }}

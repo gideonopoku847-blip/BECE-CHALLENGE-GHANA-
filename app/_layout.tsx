@@ -16,7 +16,9 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthProvider } from "@/context/AuthContext";
 import { ChallengeProvider } from "@/context/ChallengeContext";
+import { MockExamProvider } from "@/context/MockExamContext";
 import { QuizProvider } from "@/context/QuizContext";
+import { SectionBProvider } from "@/context/SectionBContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 
 SplashScreen.preventAutoHideAsync();
@@ -34,6 +36,10 @@ function RootLayoutNav() {
       <Stack.Screen name="daily-challenge" />
       <Stack.Screen name="admin" />
       <Stack.Screen name="challenge" />
+      <Stack.Screen name="section-b" />
+      <Stack.Screen name="past-questions" />
+      <Stack.Screen name="study-notes" />
+      <Stack.Screen name="mock-exam" />
       <Stack.Screen name="about" options={{ presentation: "modal" }} />
       <Stack.Screen name="privacy" options={{ presentation: "modal" }} />
       <Stack.Screen name="terms" options={{ presentation: "modal" }} />
@@ -65,13 +71,17 @@ export default function RootLayout() {
           <ThemeProvider>
             <AuthProvider>
               <QuizProvider>
-                <ChallengeProvider>
-                  <GestureHandlerRootView style={{ flex: 1 }}>
-                    <KeyboardProvider>
-                      <RootLayoutNav />
-                    </KeyboardProvider>
-                  </GestureHandlerRootView>
-                </ChallengeProvider>
+                <SectionBProvider>
+                  <MockExamProvider>
+                    <ChallengeProvider>
+                      <GestureHandlerRootView style={{ flex: 1 }}>
+                        <KeyboardProvider>
+                          <RootLayoutNav />
+                        </KeyboardProvider>
+                      </GestureHandlerRootView>
+                    </ChallengeProvider>
+                  </MockExamProvider>
+                </SectionBProvider>
               </QuizProvider>
             </AuthProvider>
           </ThemeProvider>

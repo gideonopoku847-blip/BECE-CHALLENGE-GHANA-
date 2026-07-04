@@ -93,7 +93,10 @@ const ACHIEVEMENTS_TEMPLATE: Achievement[] = [
   { id: "first_perfect", title: "Perfect Score", description: "Get 100% accuracy in a quiz", icon: "target", earned: false, requirement: 100, type: "accuracy" },
   { id: "streak_3", title: "On Fire", description: "Maintain a 3-day streak", icon: "zap", earned: false, requirement: 3, type: "streak" },
   { id: "streak_7", title: "Week Warrior", description: "Maintain a 7-day streak", icon: "zap", earned: false, requirement: 7, type: "streak" },
+  { id: "streak_14", title: "Fortnight Fighter", description: "Maintain a 14-day streak", icon: "zap", earned: false, requirement: 14, type: "streak" },
+  { id: "streak_30", title: "Month Master", description: "Maintain a 30-day streak", icon: "zap", earned: false, requirement: 30, type: "streak" },
   { id: "high_scorer", title: "High Scorer", description: "Reach a total score of 1000", icon: "trending-up", earned: false, requirement: 1000, type: "score" },
+  { id: "elite_scorer", title: "Elite Scholar", description: "Reach a total score of 5000", icon: "trending-up", earned: false, requirement: 5000, type: "score" },
 ];
 
 const AVATAR_COLORS = ["#006B3F", "#CE1126", "#1565C0", "#E65100", "#6A1B9A", "#00838F"];

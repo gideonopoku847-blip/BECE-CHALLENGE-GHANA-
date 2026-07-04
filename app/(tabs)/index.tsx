@@ -1,9 +1,12 @@
 import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { Image, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SUBJECTS } from "@/constants/questions";
+import { STUDY_NOTES } from "@/constants/study-notes";
+import { SECTION_B_QUESTIONS } from "@/constants/section-b-questions";
+import { PAST_QUESTION_YEARS } from "@/constants/past-questions";
 import { useAuth } from "@/context/AuthContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -22,6 +25,41 @@ export default function HomeScreen() {
     { icon: "users", label: "Challenge\nFriend", route: "/challenge", color: "#7B1FA2" },
   ];
 
+  const studyTools = [
+    {
+      icon: "edit-3",
+      label: "Section B",
+      sub: "Essays & written answers",
+      route: "/section-b",
+      color: "#1565C0",
+      count: `${SECTION_B_QUESTIONS.length} questions`,
+    },
+    {
+      icon: "book",
+      label: "Study Notes",
+      sub: "Topic-by-topic revision",
+      route: "/study-notes",
+      color: "#7B1FA2",
+      count: `${STUDY_NOTES.length} topics`,
+    },
+    {
+      icon: "archive",
+      label: "Past Questions",
+      sub: "BECE 2021–2023",
+      route: "/past-questions",
+      color: colors.ghanaGold,
+      count: `${PAST_QUESTION_YEARS.length} years`,
+    },
+    {
+      icon: "clipboard",
+      label: "Mock Exam",
+      sub: "Full timed examination",
+      route: "/mock-exam",
+      color: colors.ghanaRed,
+      count: "Section A + B",
+    },
+  ];
+
   return (
     <ScrollView
       style={[styles.scroll, { backgroundColor: colors.background }]}
@@ -31,7 +69,7 @@ export default function HomeScreen() {
       ]}
       showsVerticalScrollIndicator={false}
     >
-      {/* Flag header stripe */}
+      {/* Ghana flag stripe */}
       <View style={styles.flagStripe}>
         <View style={[styles.stripe, { backgroundColor: colors.ghanaRed }]} />
         <View style={[styles.stripe, { backgroundColor: colors.ghanaGold }]} />
@@ -81,6 +119,7 @@ export default function HomeScreen() {
             style={[styles.actionBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
             onPress={() => router.push(action.route as any)}
             activeOpacity={0.75}
+            accessibilityLabel={action.label.replace("\n", " ")}
           >
             <View style={[styles.actionIcon, { backgroundColor: action.color + "18" }]}>
               <Feather name={action.icon as any} size={22} color={action.color} />
@@ -89,6 +128,29 @@ export default function HomeScreen() {
               )}
             </View>
             <Text style={[styles.actionLabel, { color: colors.foreground }]}>{action.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {/* BECE Study Tools */}
+      <Text style={[styles.sectionTitle, { color: colors.foreground }]}>BECE Study Tools</Text>
+      <View style={styles.studyGrid}>
+        {studyTools.map((tool) => (
+          <TouchableOpacity
+            key={tool.label}
+            style={[styles.studyCard, { backgroundColor: colors.card, borderColor: colors.border }]}
+            onPress={() => router.push(tool.route as any)}
+            activeOpacity={0.75}
+            accessibilityLabel={`${tool.label}: ${tool.sub}`}
+          >
+            <View style={[styles.studyIcon, { backgroundColor: tool.color + "18" }]}>
+              <Feather name={tool.icon as any} size={22} color={tool.color} />
+            </View>
+            <Text style={[styles.studyLabel, { color: colors.foreground }]}>{tool.label}</Text>
+            <Text style={[styles.studySub, { color: colors.mutedForeground }]} numberOfLines={2}>{tool.sub}</Text>
+            <View style={[styles.studyCount, { backgroundColor: tool.color + "15" }]}>
+              <Text style={[styles.studyCountText, { color: tool.color }]}>{tool.count}</Text>
+            </View>
           </TouchableOpacity>
         ))}
       </View>
@@ -107,6 +169,7 @@ export default function HomeScreen() {
               style={[styles.subjectBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
               onPress={() => router.push({ pathname: "/quiz/difficulty-select", params: { subject: subj.id } })}
               activeOpacity={0.75}
+              accessibilityLabel={`${subj.name}: ${accuracy !== null ? `${accuracy}% accuracy` : "Not started"}`}
             >
               <View style={[styles.subjectIcon, { backgroundColor: subj.color + "18" }]}>
                 <Feather name={subj.icon as any} size={20} color={subj.color} />
@@ -114,7 +177,7 @@ export default function HomeScreen() {
               <View style={styles.subjectInfo}>
                 <Text style={[styles.subjectName, { color: colors.foreground }]} numberOfLines={1}>{subj.name}</Text>
                 {accuracy !== null ? (
-                  <Text style={[styles.subjectStat, { color: colors.mutedForeground }]}>{accuracy}% accuracy</Text>
+                  <Text style={[styles.subjectStat, { color: colors.mutedForeground }]}>{accuracy}% accuracy · {stat!.totalAnswered} Qs</Text>
                 ) : (
                   <Text style={[styles.subjectStat, { color: colors.mutedForeground }]}>Not started</Text>
                 )}
@@ -125,20 +188,22 @@ export default function HomeScreen() {
         })}
       </View>
 
-      {/* More options */}
+      {/* More */}
       <Text style={[styles.sectionTitle, { color: colors.foreground }]}>More</Text>
       <View style={[styles.moreCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
         {[
           { icon: "trophy", label: "Achievements", route: "/(tabs)/achievements", color: colors.ghanaGold },
+          { icon: "trending-up", label: "Analytics", route: "/(tabs)/analytics", color: "#1565C0" },
           { icon: "user", label: "My Profile", route: "/(tabs)/profile", color: colors.ghanaGreen },
           { icon: "settings", label: "Settings", route: "/(tabs)/settings", color: colors.mutedForeground },
-          { icon: "info", label: "About App", route: "/about", color: "#1565C0" },
+          { icon: "info", label: "About App", route: "/about", color: "#7B1FA2" },
         ].map((item, i, arr) => (
           <TouchableOpacity
             key={item.label}
             style={[styles.moreRow, i < arr.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }]}
             onPress={() => router.push(item.route as any)}
             activeOpacity={0.7}
+            accessibilityLabel={item.label}
           >
             <View style={[styles.moreIcon, { backgroundColor: item.color + "18" }]}>
               <Feather name={item.icon as any} size={18} color={item.color} />
@@ -179,6 +244,13 @@ const styles = StyleSheet.create({
   actionIcon: { width: 48, height: 48, borderRadius: 14, alignItems: "center", justifyContent: "center", position: "relative" },
   actionBadge: { width: 8, height: 8, borderRadius: 4, position: "absolute", top: 6, right: 6 },
   actionLabel: { fontSize: 13, fontFamily: "Inter_500Medium", textAlign: "center" },
+  studyGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 24 },
+  studyCard: { width: "47%", borderRadius: 14, borderWidth: 1, padding: 14, gap: 6 },
+  studyIcon: { width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", marginBottom: 4 },
+  studyLabel: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  studySub: { fontSize: 12, fontFamily: "Inter_400Regular", lineHeight: 17 },
+  studyCount: { alignSelf: "flex-start", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, marginTop: 4 },
+  studyCountText: { fontSize: 11, fontFamily: "Inter_600SemiBold" },
   subjects: { gap: 0, marginBottom: 24 },
   subjectBtn: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 12, borderWidth: 1, marginBottom: 8 },
   subjectIcon: { width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center" },
