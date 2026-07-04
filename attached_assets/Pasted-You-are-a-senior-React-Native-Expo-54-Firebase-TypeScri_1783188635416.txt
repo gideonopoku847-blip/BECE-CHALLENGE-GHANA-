@@ -1,0 +1,79 @@
+You are a senior React Native, Expo 54, Firebase, TypeScript and UI/UX engineer.
+
+This is a production-ready BECE Challenge Ghana application. Perform a complete audit of the entire project before making any changes.
+
+Your objectives are:
+
+1. Fix every TypeScript, Expo, React Native and Firebase error.
+2. Remove duplicate code, dead code and unused imports.
+3. Ensure the app builds successfully with zero TypeScript errors.
+4. Fix all navigation issues using Expo Router.
+5. Ensure all screens load correctly without crashes.
+6. Implement robust Firebase Authentication (Email/Password, Guest Login, Logout, Password Reset).
+7. Complete Firestore integration for:
+   - User profiles
+   - Coins
+   - XP
+   - Levels
+   - Achievements
+   - Leaderboard
+   - Daily challenge
+   - Quiz history
+8. Ensure user progress syncs automatically to Firestore.
+9. Complete Settings:
+   - Dark Mode
+   - Sound Effects
+   - Background Music
+   - Notifications
+   - Persistent storage using AsyncStorage.
+10. Implement secure admin dashboard with role-based access.
+11. Complete leaderboard ranking.
+12. Complete profile editing.
+13. Complete achievements system.
+14. Complete daily rewards.
+15. Complete streak system.
+16. Complete coins economy.
+17. Complete XP and leveling system.
+18. Complete quiz timer.
+19. Complete quiz review screen.
+20. Complete result analytics.
+21. Complete search.
+22. Complete subject statistics.
+23. Complete offline caching.
+24. Complete loading states.
+25. Complete empty states.
+26. Complete error handling.
+27. Complete retry mechanisms.
+28. Complete responsive UI for phones and tablets.
+29. Improve animations.
+30. Improve performance by removing unnecessary re-renders.
+31. Optimize Firebase reads and writes.
+32. Improve accessibility.
+33. Add proper validation to every form.
+34. Ensure every button works.
+35. Ensure every screen has consistent design.
+36. Ensure every icon, image and asset loads correctly.
+37. Remove all placeholder content.
+38. Verify every route exists.
+39. Verify every component is connected correctly.
+40. Add comments only where necessary.
+41. Ensure code follows best practices.
+42. Ensure project structure is clean.
+43. Ensure production readiness.
+
+Finally:
+
+- Produce a detailed audit report listing every issue found.
+- Automatically fix every issue.
+- After fixing, verify the app again.
+- Continue fixing until no issues remain.
+- Do not stop after one task.
+- Continue working until the application is production-ready for Google Play publishing.
+- At the end provide:
+  1. Remaining issues (if any)
+  2. Files modified
+  3. Features completed
+  4. Security improvements
+  5. Performance improvements
+  6. Testing checklist
+  7. Publishing readiness score out of 100.

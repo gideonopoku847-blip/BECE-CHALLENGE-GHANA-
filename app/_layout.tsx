@@ -66,7 +66,7 @@ export default function RootLayout() {
             <AuthProvider>
               <QuizProvider>
                 <ChallengeProvider>
-                  <GestureHandlerRootView>
+                  <GestureHandlerRootView style={{ flex: 1 }}>
                     <KeyboardProvider>
                       <RootLayoutNav />
                     </KeyboardProvider>

@@ -21,30 +21,43 @@ export default function QuizPlayScreen() {
   const [revealed, setRevealed] = useState(false);
   const [timerKey, setTimerKey] = useState(0);
   const questionStartTime = useRef(Date.now());
+  const navigating = useRef(false);
 
-  if (!session) {
-    router.replace("/(tabs)");
-    return null;
-  }
-
-  const question = session.questions[session.currentIndex];
-  const isLast = session.currentIndex === session.questions.length - 1;
-  const duration = session.isPractice ? 999 : TIMER_DURATIONS[session.difficulty] ?? 30;
+  const question = session ? session.questions[session.currentIndex] : undefined;
+  const isLast = session ? session.currentIndex === session.questions.length - 1 : false;
+  const duration = session
+    ? session.isPractice ? 999 : TIMER_DURATIONS[session.difficulty] ?? 30
+    : 30;
 
   useEffect(() => {
+    if (!session && !navigating.current) {
+      navigating.current = true;
+      router.replace("/(tabs)");
+    }
+  }, [session]);
+
+  useEffect(() => {
+    if (session && !question && !navigating.current) {
+      navigating.current = true;
+      router.push("/quiz/results");
+    }
+  }, [session, question]);
+
+  useEffect(() => {
+    if (!session) return;
     setSelected(null);
     setRevealed(false);
     setTimerKey((k) => k + 1);
     questionStartTime.current = Date.now();
-  }, [session.currentIndex]);
+    navigating.current = false;
+  }, [session?.currentIndex]);
 
-  if (!question) {
-    router.push("/quiz/results");
+  if (!session || !question) {
     return null;
   }
 
   const handleSelect = (idx: number) => {
-    if (revealed) return;
+    if (revealed || navigating.current) return;
     setSelected(idx);
     setRevealed(true);
 
@@ -59,19 +72,21 @@ export default function QuizPlayScreen() {
     setTimeout(() => {
       answerQuestion(idx, timeTaken);
       if (isLast) {
+        navigating.current = true;
         router.push("/quiz/results");
       }
     }, 1200);
   };
 
   const handleTimerExpire = () => {
-    if (revealed) return;
+    if (revealed || navigating.current) return;
     setRevealed(true);
     setSelected(-1);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     setTimeout(() => {
       answerQuestion(-1, duration);
       if (isLast) {
+        navigating.current = true;
         router.push("/quiz/results");
       }
     }, 1200);

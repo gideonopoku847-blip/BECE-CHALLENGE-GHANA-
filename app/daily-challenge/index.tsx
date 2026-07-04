@@ -20,7 +20,7 @@ export default function DailyChallengeScreen() {
 
   const handleStart = () => {
     const questions = getDailyChallengeQuestions();
-    startQuiz({ subject: "mathematics", difficulty: "medium", questions, isDailyChallenge: true });
+    startQuiz({ subject: "mixed", difficulty: "medium", questions, isDailyChallenge: true });
     router.push("/quiz/play");
   };
 

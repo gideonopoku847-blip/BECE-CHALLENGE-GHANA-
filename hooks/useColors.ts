@@ -1,11 +1,12 @@
-import { useColorScheme } from "react-native";
+import { useTheme } from "@/context/ThemeContext";
 
 import colors from "@/constants/colors";
 
 export function useColors() {
-  const scheme = useColorScheme();
+  const { isDark } = useTheme();
   const palette =
-    scheme === "dark" && "dark" in colors
-      ? (colors as unknown as Record<string, typeof colors.light>).dark      : colors.light;
-  return { ...palette, radius: colors.radius, isDark: scheme === "dark" };
+    isDark && "dark" in colors
+      ? (colors as unknown as Record<string, typeof colors.light>).dark
+      : colors.light;
+  return { ...palette, radius: colors.radius, isDark };
 }

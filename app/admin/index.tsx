@@ -5,6 +5,9 @@ import { useEffect, useState } from "react";
 import { Alert, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { db } from "@/firebase/config";
+import { collection, getCountFromServer } from "firebase/firestore";
+
 import { Difficulty, Question, Subject, SUBJECTS } from "@/constants/questions";
 import { useAuth } from "@/context/AuthContext";
 import { useColors } from "@/hooks/useColors";
@@ -19,6 +22,7 @@ export default function AdminScreen() {
   const { user } = useAuth();
   const [customQuestions, setCustomQuestions] = useState<Question[]>([]);
   const [showForm, setShowForm] = useState(false);
+  const [totalUsers, setTotalUsers] = useState<number | null>(null);
   const [form, setForm] = useState({
     question: "",
     options: ["", "", "", ""],
@@ -34,7 +38,17 @@ export default function AdminScreen() {
       return;
     }
     loadCustomQuestions();
+    loadUserCount();
   }, []);
+
+  const loadUserCount = async () => {
+    try {
+      const snap = await getCountFromServer(collection(db, "users"));
+      setTotalUsers(snap.data().count);
+    } catch {
+      setTotalUsers(null);
+    }
+  };
 
   const loadCustomQuestions = async () => {
     const stored = await AsyncStorage.getItem(STORAGE_KEY);
@@ -67,8 +81,6 @@ export default function AdminScreen() {
       { text: "Delete", style: "destructive", onPress: () => saveCustomQuestions(customQuestions.filter((q) => q.id !== id)) },
     ]);
   };
-
-  const totalUsers = 1;
 
   return (
     <ScrollView
@@ -105,7 +117,9 @@ export default function AdminScreen() {
         </View>
         <View style={[styles.statCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Feather name="users" size={20} color={colors.ghanaRed} />
-          <Text style={[styles.statValue, { color: colors.foreground }]}>{totalUsers}</Text>
+          <Text style={[styles.statValue, { color: colors.foreground }]}>
+            {totalUsers === null ? "—" : totalUsers}
+          </Text>
           <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>Users</Text>
         </View>
       </View>

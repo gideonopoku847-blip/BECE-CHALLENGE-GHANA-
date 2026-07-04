@@ -1,7 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -14,24 +14,28 @@ export default function ResultsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { session, getResults, endQuiz } = useQuiz();
-  const { addCoins, addScore, checkAndUpdateStreak, markDailyChallengeComplete } = useAuth();
+  const { updateStatsAfterQuiz } = useAuth();
+  const saved = useRef(false);
 
   const results = getResults();
 
   useEffect(() => {
-    if (!results || !session) return;
-    const save = async () => {
-      await addCoins(results.coins);
-      await addScore(results.score, session.subject, results.correct, results.total);
-      await checkAndUpdateStreak();
-      if (session.isDailyChallenge) {
-        await markDailyChallengeComplete(new Date().toDateString());
-      }
-      if (results.accuracy === 100) {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      }
-    };
-    save();
+    if (!results || !session || saved.current) return;
+    saved.current = true;
+
+    updateStatsAfterQuiz({
+      coins: results.coins,
+      score: results.score,
+      subject: session.subject,
+      correct: results.correct,
+      total: results.total,
+      isDailyChallenge: session.isDailyChallenge ?? false,
+      accuracy: results.accuracy,
+    });
+
+    if (results.accuracy === 100) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    }
   }, []);
 
   if (!results || !session) {

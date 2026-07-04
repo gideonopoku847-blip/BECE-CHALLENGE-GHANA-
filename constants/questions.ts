@@ -1,5 +1,5 @@
 export type Difficulty = "easy" | "medium" | "hard";
-export type Subject = "mathematics" | "english" | "science" | "social_studies";
+export type Subject = "mathematics" | "english" | "science" | "social_studies" | "mixed";
 
 export interface Question {
   id: string;
@@ -49,7 +49,7 @@ const questions: Question[] = [
   { id: "m32", subject: "mathematics", difficulty: "medium", question: "Solve: 2(x - 3) = 10. What is x?", options: ["5", "6", "7", "8"], correctIndex: 3, explanation: "2x - 6 = 10, 2x = 16, x = 8" },
   { id: "m33", subject: "mathematics", difficulty: "medium", question: "Volume of a cuboid 4cm × 3cm × 5cm?", options: ["48cm³", "56cm³", "60cm³", "72cm³"], correctIndex: 2, explanation: "Volume = l × w × h = 4 × 3 × 5 = 60cm³" },
   { id: "m34", subject: "mathematics", difficulty: "medium", question: "What is 35% of 400?", options: ["120", "130", "140", "150"], correctIndex: 2, explanation: "35% × 400 = 0.35 × 400 = 140" },
-  { id: "m35", subject: "mathematics", difficulty: "medium", question: "If a = 2 and b = 3, find 2a² - 3b:", options: ["-1", "0", "1", "2"], correctIndex: 2, explanation: "2(4) - 3(3) = 8 - 9 = -1. Wait, that's -1... Let me recalculate: 2(2²) - 3(3) = 8 - 9 = -1" },
+  { id: "m35", subject: "mathematics", difficulty: "medium", question: "If a = 2 and b = 3, find 2a² - 3b:", options: ["-1", "0", "1", "2"], correctIndex: 0, explanation: "2a² - 3b = 2(2²) - 3(3) = 2(4) - 9 = 8 - 9 = -1." },
   { id: "m36", subject: "mathematics", difficulty: "medium", question: "Convert 5/8 to a percentage:", options: ["55.5%", "60%", "62.5%", "65%"], correctIndex: 2, explanation: "5/8 × 100 = 62.5%" },
   { id: "m37", subject: "mathematics", difficulty: "medium", question: "What is the interior angle of a regular hexagon?", options: ["100°", "108°", "120°", "135°"], correctIndex: 2, explanation: "Interior angle = (n-2) × 180/n = (6-2) × 180/6 = 120°" },
   { id: "m38", subject: "mathematics", difficulty: "medium", question: "Factorise: x² - 9", options: ["(x-3)²", "(x+3)(x-3)", "(x-9)(x+1)", "(x+9)(x-1)"], correctIndex: 1, explanation: "x² - 9 = x² - 3² = (x+3)(x-3)" },
@@ -63,7 +63,7 @@ const questions: Question[] = [
   { id: "m45", subject: "mathematics", difficulty: "hard", question: "Complete the sequence: 2, 6, 18, 54, ___", options: ["108", "162", "216", "270"], correctIndex: 1, explanation: "Each term is multiplied by 3: 54 × 3 = 162" },
   { id: "m46", subject: "mathematics", difficulty: "hard", question: "Find x if log₂(x) = 5:", options: ["10", "25", "32", "64"], correctIndex: 2, explanation: "log₂(x) = 5 means 2⁵ = x = 32" },
   { id: "m47", subject: "mathematics", difficulty: "hard", question: "Probability of getting 2 heads when flipping 2 coins:", options: ["1/4", "1/3", "1/2", "3/4"], correctIndex: 0, explanation: "P(HH) = 1/2 × 1/2 = 1/4" },
-  { id: "m48", subject: "mathematics", difficulty: "hard", question: "If f(x) = 2x² + 3x - 5, find f(2):", options: ["7", "9", "11", "13"], correctIndex: 2, explanation: "f(2) = 2(4) + 3(2) - 5 = 8 + 6 - 5 = 9. Wait: 8+6=14, 14-5=9. Answer is 9." },
+  { id: "m48", subject: "mathematics", difficulty: "hard", question: "If f(x) = 2x² + 3x - 5, find f(2):", options: ["7", "9", "11", "13"], correctIndex: 1, explanation: "f(2) = 2(2²) + 3(2) - 5 = 8 + 6 - 5 = 9." },
   { id: "m49", subject: "mathematics", difficulty: "hard", question: "Simplify: (2a²b³)/(4ab²):", options: ["a/2b", "ab/2", "2ab", "a²b"], correctIndex: 1, explanation: "(2a²b³)/(4ab²) = (2/4) × (a²/a) × (b³/b²) = (1/2) × a × b = ab/2" },
   { id: "m50", subject: "mathematics", difficulty: "hard", question: "Standard deviation is a measure of:", options: ["Central tendency", "Spread/dispersion", "Correlation", "Position"], correctIndex: 1, explanation: "Standard deviation measures how spread out data is around the mean" },
 

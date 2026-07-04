@@ -29,20 +29,23 @@ export default function ChallengePlayScreen() {
   const [revealed, setRevealed] = useState(false);
   const [timerKey, setTimerKey] = useState(0);
   const questionStartTime = useRef(Date.now());
+  const completing = useRef(false);
 
-  if (!challenge || challenge.phase === "idle" || challenge.phase === "handoff" || challenge.phase === "results") {
-    router.replace("/challenge");
-    return null;
-  }
+  const isInvalidPhase = !challenge || challenge.phase === "idle" || challenge.phase === "handoff" || challenge.phase === "results";
 
-  const isPlayer1 = challenge.phase === "player1";
-  const currentAnswerCount = getCurrentPlayerAnswerCount();
-  const question = challenge.questions[currentAnswerCount];
-  const total = challenge.questions.length;
-  const playerName = getCurrentPlayerName();
+  useEffect(() => {
+    if (isInvalidPhase) {
+      router.replace("/challenge");
+    }
+  }, [isInvalidPhase]);
+
+  const isPlayer1 = challenge?.phase === "player1";
+  const currentAnswerCount = challenge ? getCurrentPlayerAnswerCount() : 0;
+  const question = challenge ? challenge.questions[currentAnswerCount] : undefined;
+  const total = challenge ? challenge.questions.length : 0;
+  const playerName = challenge ? getCurrentPlayerName() : "";
   const playerColor = isPlayer1 ? colors.ghanaGreen : colors.ghanaRed;
-  const duration = TIMER_DURATIONS[challenge.difficulty] ?? 25;
-
+  const duration = challenge ? (TIMER_DURATIONS[challenge.difficulty] ?? 25) : 25;
   const isLast = currentAnswerCount === total - 1;
 
   useEffect(() => {
@@ -50,22 +53,29 @@ export default function ChallengePlayScreen() {
     setRevealed(false);
     setTimerKey((k) => k + 1);
     questionStartTime.current = Date.now();
-  }, [currentAnswerCount, challenge.phase]);
+    completing.current = false;
+  }, [currentAnswerCount, challenge?.phase]);
 
-  if (!question) {
-    // All questions answered for current player
-    if (isPlayer1) {
-      completePlayer1();
-      router.push("/challenge/handoff");
-    } else {
-      completePlayer2();
-      router.push("/challenge/results");
+  useEffect(() => {
+    if (!challenge || completing.current) return;
+    if (!question && !isInvalidPhase) {
+      completing.current = true;
+      if (isPlayer1) {
+        completePlayer1();
+        router.push("/challenge/handoff");
+      } else {
+        completePlayer2();
+        router.push("/challenge/results");
+      }
     }
+  }, [question, isInvalidPhase, challenge]);
+
+  if (isInvalidPhase || !challenge || !question) {
     return null;
   }
 
   const handleSelect = (idx: number) => {
-    if (revealed) return;
+    if (revealed || completing.current) return;
     const timeTaken = Math.round((Date.now() - questionStartTime.current) / 1000);
     setSelected(idx);
     setRevealed(true);
@@ -79,6 +89,7 @@ export default function ChallengePlayScreen() {
     setTimeout(() => {
       answerQuestion(idx, timeTaken);
       if (isLast) {
+        completing.current = true;
         if (isPlayer1) {
           completePlayer1();
           router.push("/challenge/handoff");
@@ -96,7 +107,7 @@ export default function ChallengePlayScreen() {
   };
 
   const handleTimerExpire = () => {
-    if (revealed) return;
+    if (revealed || completing.current) return;
     const timeTaken = duration;
     setRevealed(true);
     setSelected(-1);
@@ -104,6 +115,7 @@ export default function ChallengePlayScreen() {
     setTimeout(() => {
       answerQuestion(-1, timeTaken);
       if (isLast) {
+        completing.current = true;
         if (isPlayer1) {
           completePlayer1();
           router.push("/challenge/handoff");

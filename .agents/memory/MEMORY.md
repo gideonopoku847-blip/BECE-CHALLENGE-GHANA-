@@ -1,0 +1,1 @@
+- [BECE App Architecture](bece-app-arch.md) — key patterns: AuthContext userRef, atomic updateStatsAfterQuiz, ThemeContext/useColors, AsyncStorage keys
