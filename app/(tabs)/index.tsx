@@ -8,12 +8,14 @@ import { STUDY_NOTES } from "@/constants/study-notes";
 import { SECTION_B_QUESTIONS } from "@/constants/section-b-questions";
 import { PAST_QUESTION_YEARS } from "@/constants/past-questions";
 import { useAuth } from "@/context/AuthContext";
+import { useSubscription } from "@/context/SubscriptionContext";
 import { useColors } from "@/hooks/useColors";
 
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const { isPremium } = useSubscription();
 
   const todayDate = new Date().toDateString();
   const dailyDone = user?.dailyChallengeCompletedDates.includes(todayDate);
@@ -60,6 +62,37 @@ export default function HomeScreen() {
     },
   ];
 
+  const aiTools = [
+    {
+      icon: "cpu",
+      label: "AI Tutor",
+      sub: "Ask anything about BECE",
+      route: "/ai-tutor",
+      color: colors.ghanaGreen,
+    },
+    {
+      icon: "calendar",
+      label: "Study Plan",
+      sub: "Personalised daily schedule",
+      route: "/study-plan",
+      color: "#1565C0",
+    },
+    {
+      icon: "bar-chart-2",
+      label: "Reports",
+      sub: "Weekly & monthly progress",
+      route: "/reports",
+      color: "#7B1FA2",
+    },
+    {
+      icon: "star",
+      label: isPremium ? "Premium ✓" : "Go Premium",
+      sub: isPremium ? "Subscription active" : "Unlock all features",
+      route: "/subscription",
+      color: colors.ghanaGold,
+    },
+  ];
+
   return (
     <ScrollView
       style={[styles.scroll, { backgroundColor: colors.background }]}
@@ -85,6 +118,12 @@ export default function HomeScreen() {
           </Text>
         </View>
         <View style={styles.greetRight}>
+          {isPremium && (
+            <View style={[styles.premiumBadge, { backgroundColor: colors.ghanaGold + "20", borderColor: colors.ghanaGold + "50" }]}>
+              <Feather name="star" size={12} color={colors.ghanaGold} />
+              <Text style={[styles.premiumText, { color: colors.ghanaGold }]}>Premium</Text>
+            </View>
+          )}
           <View style={[styles.coinBadge, { backgroundColor: colors.ghanaGold + "22", borderColor: colors.ghanaGold + "50" }]}>
             <Feather name="circle" size={14} color={colors.ghanaGold} />
             <Text style={[styles.coinText, { color: colors.foreground }]}>{user?.coins ?? 0}</Text>
@@ -128,6 +167,26 @@ export default function HomeScreen() {
               )}
             </View>
             <Text style={[styles.actionLabel, { color: colors.foreground }]}>{action.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {/* AI-Powered Tools */}
+      <Text style={[styles.sectionTitle, { color: colors.foreground }]}>🤖 AI-Powered Tools</Text>
+      <View style={styles.studyGrid}>
+        {aiTools.map((tool) => (
+          <TouchableOpacity
+            key={tool.label}
+            style={[styles.studyCard, { backgroundColor: colors.card, borderColor: colors.border }]}
+            onPress={() => router.push(tool.route as any)}
+            activeOpacity={0.75}
+            accessibilityLabel={`${tool.label}: ${tool.sub}`}
+          >
+            <View style={[styles.studyIcon, { backgroundColor: tool.color + "18" }]}>
+              <Feather name={tool.icon as any} size={22} color={tool.color} />
+            </View>
+            <Text style={[styles.studyLabel, { color: colors.foreground }]}>{tool.label}</Text>
+            <Text style={[styles.studySub, { color: colors.mutedForeground }]} numberOfLines={2}>{tool.sub}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -196,22 +255,25 @@ export default function HomeScreen() {
           { icon: "trending-up", label: "Analytics", route: "/(tabs)/analytics", color: "#1565C0" },
           { icon: "user", label: "My Profile", route: "/(tabs)/profile", color: colors.ghanaGreen },
           { icon: "settings", label: "Settings", route: "/(tabs)/settings", color: colors.mutedForeground },
+          { icon: "shield", label: "Admin Panel", route: "/admin", color: colors.ghanaGreen, adminOnly: true },
           { icon: "info", label: "About App", route: "/about", color: "#7B1FA2" },
-        ].map((item, i, arr) => (
-          <TouchableOpacity
-            key={item.label}
-            style={[styles.moreRow, i < arr.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }]}
-            onPress={() => router.push(item.route as any)}
-            activeOpacity={0.7}
-            accessibilityLabel={item.label}
-          >
-            <View style={[styles.moreIcon, { backgroundColor: item.color + "18" }]}>
-              <Feather name={item.icon as any} size={18} color={item.color} />
-            </View>
-            <Text style={[styles.moreLabel, { color: colors.foreground }]}>{item.label}</Text>
-            <Feather name="chevron-right" size={16} color={colors.mutedForeground} />
-          </TouchableOpacity>
-        ))}
+        ]
+          .filter((item) => !("adminOnly" in item) || user?.isAdmin)
+          .map((item, i, arr) => (
+            <TouchableOpacity
+              key={item.label}
+              style={[styles.moreRow, i < arr.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }]}
+              onPress={() => router.push(item.route as any)}
+              activeOpacity={0.7}
+              accessibilityLabel={item.label}
+            >
+              <View style={[styles.moreIcon, { backgroundColor: item.color + "18" }]}>
+                <Feather name={item.icon as any} size={18} color={item.color} />
+              </View>
+              <Text style={[styles.moreLabel, { color: colors.foreground }]}>{item.label}</Text>
+              <Feather name="chevron-right" size={16} color={colors.mutedForeground} />
+            </TouchableOpacity>
+          ))}
       </View>
     </ScrollView>
   );
@@ -226,7 +288,9 @@ const styles = StyleSheet.create({
   greetLeft: {},
   greetSub: { fontSize: 13, fontFamily: "Inter_400Regular", marginBottom: 2 },
   greetName: { fontSize: 24, fontFamily: "Inter_700Bold" },
-  greetRight: { flexDirection: "row", gap: 8, alignItems: "center" },
+  greetRight: { flexDirection: "row", gap: 8, alignItems: "center", flexWrap: "wrap", justifyContent: "flex-end" },
+  premiumBadge: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 20, borderWidth: 1 },
+  premiumText: { fontSize: 11, fontFamily: "Inter_600SemiBold" },
   coinBadge: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20, borderWidth: 1 },
   coinText: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
   streakBadge: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20, borderWidth: 1 },

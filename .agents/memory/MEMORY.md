@@ -1,1 +1,2 @@
 - [BECE App Architecture](bece-app-arch.md) — key patterns: AuthContext userRef, atomic updateStatsAfterQuiz, ThemeContext/useColors, AsyncStorage keys
+- [BECE Platform v2 Features](bece-platform-v2.md) — AI tutor (rule-based NLP), Mobile Money subscriptions, promo codes, Feather icons (no "lightbulb"), toggleTheme in ThemeContext

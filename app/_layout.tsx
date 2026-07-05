@@ -19,6 +19,7 @@ import { ChallengeProvider } from "@/context/ChallengeContext";
 import { MockExamProvider } from "@/context/MockExamContext";
 import { QuizProvider } from "@/context/QuizContext";
 import { SectionBProvider } from "@/context/SectionBContext";
+import { SubscriptionProvider } from "@/context/SubscriptionContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 
 SplashScreen.preventAutoHideAsync();
@@ -40,6 +41,10 @@ function RootLayoutNav() {
       <Stack.Screen name="past-questions" />
       <Stack.Screen name="study-notes" />
       <Stack.Screen name="mock-exam" />
+      <Stack.Screen name="ai-tutor" />
+      <Stack.Screen name="subscription" />
+      <Stack.Screen name="study-plan" />
+      <Stack.Screen name="reports" />
       <Stack.Screen name="about" options={{ presentation: "modal" }} />
       <Stack.Screen name="privacy" options={{ presentation: "modal" }} />
       <Stack.Screen name="terms" options={{ presentation: "modal" }} />
@@ -70,19 +75,21 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <ThemeProvider>
             <AuthProvider>
-              <QuizProvider>
-                <SectionBProvider>
-                  <MockExamProvider>
-                    <ChallengeProvider>
-                      <GestureHandlerRootView style={{ flex: 1 }}>
-                        <KeyboardProvider>
-                          <RootLayoutNav />
-                        </KeyboardProvider>
-                      </GestureHandlerRootView>
-                    </ChallengeProvider>
-                  </MockExamProvider>
-                </SectionBProvider>
-              </QuizProvider>
+              <SubscriptionProvider>
+                <QuizProvider>
+                  <SectionBProvider>
+                    <MockExamProvider>
+                      <ChallengeProvider>
+                        <GestureHandlerRootView style={{ flex: 1 }}>
+                          <KeyboardProvider>
+                            <RootLayoutNav />
+                          </KeyboardProvider>
+                        </GestureHandlerRootView>
+                      </ChallengeProvider>
+                    </MockExamProvider>
+                  </SectionBProvider>
+                </QuizProvider>
+              </SubscriptionProvider>
             </AuthProvider>
           </ThemeProvider>
         </QueryClientProvider>

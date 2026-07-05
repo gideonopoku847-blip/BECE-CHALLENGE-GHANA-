@@ -162,7 +162,7 @@ export default function SectionBPlayScreen() {
           <Text style={[styles.partQuestion, { color: colors.foreground }]}>{currentPart.question}</Text>
           {currentPart.hint && (
             <View style={[styles.hintBox, { backgroundColor: colors.ghanaGold + "15", borderColor: colors.ghanaGold + "40" }]}>
-              <Feather name="lightbulb" size={13} color={colors.ghanaGold} />
+              <Feather name="info" size={13} color={colors.ghanaGold} />
               <Text style={[styles.hintText, { color: colors.foreground }]}>Hint: {currentPart.hint}</Text>
             </View>
           )}

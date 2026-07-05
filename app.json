@@ -2,7 +2,7 @@
   "expo": {
     "name": "BECE Challenge Ghana",
     "slug": "mobile",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "mobile",
@@ -15,17 +15,24 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.bece.challenge.ghana"
+      "bundleIdentifier": "com.bece.challenge.ghana",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Not used",
+        "NSLocationWhenInUseUsageDescription": "Not used"
+      }
     },
     "android": {
       "package": "com.bece.challenge.ghana",
+      "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#006B3F"
-      }
+      },
+      "permissions": []
     },
     "web": {
-      "favicon": "./assets/images/icon.png"
+      "favicon": "./assets/images/icon.png",
+      "bundler": "metro"
     },
     "plugins": [
       [
